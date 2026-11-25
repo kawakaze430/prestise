@@ -1,0 +1,218 @@
+x-database-url: &database-url "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-postgres}"
+x-storage: &storage
+  APPFLOWY_S3_USE_MINIO: "true"
+  APPFLOWY_S3_MINIO_URL: http://minio:9000
+  APPFLOWY_S3_ACCESS_KEY: ${APPFLOWY_S3_ACCESS_KEY:?Set APPFLOWY_S3_ACCESS_KEY in .env}
+  APPFLOWY_S3_SECRET_KEY: ${APPFLOWY_S3_SECRET_KEY:?Set APPFLOWY_S3_SECRET_KEY in .env}
+  APPFLOWY_S3_BUCKET: ${APPFLOWY_S3_BUCKET:-appflowy}
+  APPFLOWY_S3_REGION: ${APPFLOWY_S3_REGION:-us-east-1}
+x-mailer: &mailer
+  APPFLOWY_MAILER_SMTP_HOST: ${SMTP_HOST:-localhost}
+  APPFLOWY_MAILER_SMTP_PORT: ${SMTP_PORT:-587}
+  APPFLOWY_MAILER_SMTP_USERNAME: ${SMTP_USERNAME:-}
+  APPFLOWY_MAILER_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  APPFLOWY_MAILER_SMTP_EMAIL: ${SMTP_FROM:-appflowy@example.com}
+  APPFLOWY_MAILER_SMTP_TLS_KIND: ${SMTP_TLS_KIND:-required}
+x-local-http: &local-http
+  NO_PROXY: "${NO_PROXY:-${no_proxy:-localhost}},127.0.0.1,localhost,gotrue,minio,appflowy_cloud"
+  no_proxy: "${no_proxy:-${NO_PROXY:-localhost}},127.0.0.1,localhost,gotrue,minio,appflowy_cloud"
+x-cloud-build: &cloud-build
+  context: ./vendor/AppFlowy-Cloud
+  dockerfile: ../../docker/Cloud.Dockerfile
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:${NGINX_PORT:-8000}:80"
+    volumes:
+      - ./docker/nginx.local.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-auth.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  minio:
+    build:
+      context: ./docker
+      dockerfile: MinIO.Dockerfile
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${APPFLOWY_S3_ACCESS_KEY:?Set APPFLOWY_S3_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${APPFLOWY_S3_SECRET_KEY:?Set APPFLOWY_S3_SECRET_KEY in .env}
+      MINIO_BROWSER_REDIRECT_URL: ${APPFLOWY_BASE_URL:-http://localhost:8000}/minio/
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  gotrue:
+    build:
+      context: ./vendor/auth
+      dockerfile: ../../docker/GoTrue.Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      API_EXTERNAL_URL: ${APPFLOWY_BASE_URL:-http://localhost:8000}/gotrue
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-postgres}?search_path=auth"
+      DB_NAMESPACE: auth
+      PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_SITE_URL: appflowy-flutter://
+      GOTRUE_URI_ALLOW_LIST: "${APPFLOWY_BASE_URL:-http://localhost:8000},${APPFLOWY_BASE_URL:-http://localhost:8000}/**,appflowy-flutter://**"
+      GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET:?Set GOTRUE_JWT_SECRET in .env}
+      GOTRUE_JWT_EXP: ${GOTRUE_JWT_EXP:-7200}
+      GOTRUE_JWT_ADMIN_GROUP_NAME: supabase_admin
+      GOTRUE_ADMIN_EMAIL: ${GOTRUE_ADMIN_EMAIL:-}
+      GOTRUE_ADMIN_PASSWORD: ${GOTRUE_ADMIN_PASSWORD:-}
+      GOTRUE_DISABLE_SIGNUP: ${GOTRUE_DISABLE_SIGNUP:-false}
+      GOTRUE_MAILER_AUTOCONFIRM: ${GOTRUE_MAILER_AUTOCONFIRM:-true}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /gotrue/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /gotrue/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /gotrue/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /gotrue/verify
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USERNAME:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASSWORD:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-appflowy@example.com}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        auth migrate
+        if [ -n "$$GOTRUE_ADMIN_EMAIL" ] && [ -n "$$GOTRUE_ADMIN_PASSWORD" ]; then
+          if ! result=$$(auth admin createuser --admin --confirm "$$GOTRUE_ADMIN_EMAIL" "$$GOTRUE_ADMIN_PASSWORD" 2>&1); then
+            case "$$result" in
+              *"user already exists"*) ;;
+              *) printf '%s\n' "$$result" >&2; exit 1 ;;
+            esac
+          fi
+        fi
+        exec auth serve
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  appflowy_cloud:
+    build:
+      <<: *cloud-build
+      target: cloud
+    environment:
+      <<: [*storage, *mailer, *local-http]
+      RUST_LOG: ${RUST_LOG:-info}
+      APPFLOWY_ENVIRONMENT: production
+      APPFLOWY_ACCESS_CONTROL: "true"
+      APPFLOWY_DATABASE_URL: *database-url
+      APPFLOWY_REDIS_URI: redis://redis:6379
+      APPFLOWY_GOTRUE_BASE_URL: http://gotrue:9999
+      APPFLOWY_GOTRUE_JWT_SECRET: ${GOTRUE_JWT_SECRET:?Set GOTRUE_JWT_SECRET in .env}
+      APPFLOWY_S3_CREATE_BUCKET: "true"
+      APPFLOWY_S3_PRESIGNED_URL_ENDPOINT: ${APPFLOWY_BASE_URL:-http://localhost:8000}/minio-api
+      APPFLOWY_WEB_URL: ${APPFLOWY_BASE_URL:-http://localhost:8000}
+      AI_SERVER_HOST: ${AI_SERVER_HOST:-localhost}
+      AI_SERVER_PORT: ${AI_SERVER_PORT:-5001}
+      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
+      APPFLOWY_INDEXER_ENABLED: ${APPFLOWY_INDEXER_ENABLED:-false}
+    depends_on:
+      gotrue:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 3s
+      timeout: 3s
+      start_period: 30s
+      retries: 30
+
+  appflowy_worker:
+    build:
+      <<: *cloud-build
+      target: worker
+    environment:
+      <<: [*storage, *mailer, *local-http]
+      RUST_LOG: ${RUST_LOG:-info}
+      APPFLOWY_ENVIRONMENT: production
+      APPFLOWY_WORKER_ENVIRONMENT: production
+      APPFLOWY_WORKER_DATABASE_URL: *database-url
+      APPFLOWY_WORKER_DATABASE_NAME: ${POSTGRES_DB:-postgres}
+      APPFLOWY_WORKER_REDIS_URL: redis://redis:6379
+      APPFLOWY_WORKER_IMPORT_TICK_INTERVAL: 30
+      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
+      APPFLOWY_INDEXER_ENABLED: ${APPFLOWY_INDEXER_ENABLED:-false}
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+
+  admin_frontend:
+    build:
+      <<: *cloud-build
+      target: admin
+    environment:
+      <<: *local-http
+      RUST_LOG: ${RUST_LOG:-info}
+      ADMIN_FRONTEND_GOTRUE_URL: http://gotrue:9999
+      ADMIN_FRONTEND_REDIS_URL: redis://redis:6379
+      ADMIN_FRONTEND_APPFLOWY_CLOUD_URL: http://appflowy_cloud:8000
+      ADMIN_FRONTEND_PATH_PREFIX: /console
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+
+  appflowy_web:
+    build:
+      context: ./vendor
+      dockerfile: ../docker/Web.Dockerfile
+      args:
+        AF_BASE_URL: ${APPFLOWY_BASE_URL:-http://localhost:8000}
+        AF_GOTRUE_URL: ${APPFLOWY_BASE_URL:-http://localhost:8000}/gotrue
+        AF_WS_URL: ${APPFLOWY_WS_URL:-ws://localhost:8000/ws/v1}
+    depends_on:
+      appflowy_cloud:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
+  minio_data:

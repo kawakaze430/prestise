@@ -1,0 +1,11 @@
+*
+!AppFlowy-Web/
+!AppFlowy-Web/**
+!AppFlowy-Web-Editor/
+!AppFlowy-Web-Editor/**
+!AppFlowy-Chat/
+!AppFlowy-Chat/**
+**/.env
+**/.git
+**/node_modules
+**/dist

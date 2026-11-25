@@ -1,0 +1,95 @@
+{
+  "omitted": "AppFlowy-Gotrue was intentionally omitted because the upstream repository is empty and vendor/auth supplies GoTrue.",
+  "repositories": [
+    {
+      "name": "AppFlowy",
+      "path": ".",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy.git",
+      "pin": "tag:0.9.4",
+      "commit": "d83faa46751236ae62719a889e2f41df8890bdf7",
+      "commit_date": "2025-06-23",
+      "subject": "fix: inlang not working for translators (#8073)",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Cloud",
+      "path": "vendor/AppFlowy-Cloud",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Cloud.git",
+      "pin": "tag:0.9.64",
+      "commit": "ecf8c031d3c955508a0d3887acd61d970022db79",
+      "commit_date": "2025-07-04",
+      "subject": "Merge pull request #1503 from AppFlowy-IO/orphaned-view-error",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Web",
+      "path": "vendor/AppFlowy-Web",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Web.git",
+      "pin": "2025-07-15 23:59:59Z (main)",
+      "commit": "511731ffe77f863305d224db27bb98a0b34a183d",
+      "commit_date": "2025-07-04",
+      "subject": "Merge pull request #21 from AppFlowy-IO/build_docker",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "auth",
+      "path": "vendor/auth",
+      "upstream": "https://github.com/AppFlowy-IO/auth.git",
+      "pin": "2025-07-15 23:59:59Z (master)",
+      "commit": "48aa34c3928eb84c87d2330bbf16f79af98d5c9d",
+      "commit_date": "2025-07-08",
+      "subject": "chore(master): release 2.177.0 (#2059)",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "appflowy-editor",
+      "path": "vendor/appflowy-editor",
+      "upstream": "https://github.com/AppFlowy-IO/appflowy-editor.git",
+      "pin": "2025-07-15 23:59:59Z (main)",
+      "commit": "d8303012003cf261c5f6fb0ee7adda97e1d1aa30",
+      "commit_date": "2025-07-11",
+      "subject": "fix: unable to input text on windows desktop (#1126)",
+      "license": "AGPL-3.0 and MPL-2.0, dual-licensed (LICENSE)"
+    },
+    {
+      "name": "appflowy-board",
+      "path": "vendor/appflowy-board",
+      "upstream": "https://github.com/AppFlowy-IO/appflowy-board.git",
+      "pin": "commit:e8317c0 (main)",
+      "commit": "e8317c0d1af8d23dc5707b02ea43864536b6de91",
+      "commit_date": "2025-03-03",
+      "subject": "Merge pull request #45 from asjqkkkk/fix/scrollbar",
+      "license": "AGPL-3.0 and MPL-2.0, dual-licensed (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Web-Editor",
+      "path": "vendor/AppFlowy-Web-Editor",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Web-Editor.git",
+      "pin": "2025-07-31 23:59:59Z (main)",
+      "commit": "cf3299203601fde9bd094644ed77820d8e5d4206",
+      "commit_date": "2025-07-01",
+      "subject": "chore: modified md",
+      "license": "MIT (README.md and package.json)"
+    },
+    {
+      "name": "AppFlowy-Chat",
+      "path": "vendor/AppFlowy-Chat",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Chat.git",
+      "pin": "2025-07-31 23:59:59Z (main)",
+      "commit": "2687766b62911f3ceb300a617bc7510f4b59d83b",
+      "commit_date": "2025-07-28",
+      "subject": "feat: load custom prompt from database (#22)",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-LAI",
+      "path": "vendor/AppFlowy-LAI",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-LAI.git",
+      "pin": "tag:0.2.4",
+      "commit": "dd7002f75a981a3ce0d5456eb7dac9ca0bb88a5e",
+      "commit_date": "2025-03-28",
+      "subject": "chore: log and set is blocking",
+      "license": "AGPL-3.0 (LICENSE)"
+    }
+  ]
+}

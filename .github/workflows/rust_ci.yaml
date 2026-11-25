@@ -1,0 +1,118 @@
+name: Rust-CI
+
+on:
+  push:
+    branches:
+      - "main"
+      - "develop"
+      - "release/*"
+
+  workflow_dispatch:
+    inputs:
+      cloud_integration:
+        description: Run integration tests against the source-built Cloud stack
+        type: boolean
+        default: false
+
+  pull_request:
+    branches:
+      - "main"
+      - "develop"
+      - "release/*"
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: 2
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+  RUST_TOOLCHAIN: "1.85.1"
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-job:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Set timezone for action
+        uses: szenius/set-timezone@v2.0
+        with:
+          timezoneLinux: "US/Pacific"
+
+      - name: Maximize build space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-dev libssl-dev libsqlite3-dev pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: ${{ runner.os }}
+          cache-on-failure: true
+          workspaces: |
+            frontend/rust-lib
+
+      - name: Run rust-lib tests
+        working-directory: frontend/rust-lib
+        env:
+          RUST_LOG: info
+          RUST_BACKTRACE: 1
+          DISABLE_CI_TEST_LOG: "true"
+        run: cargo test --workspace --exclude event-integration-test --no-default-features --features dart -- --skip local_ollama_test
+
+      - name: rustfmt rust-lib
+        run: cargo fmt --all -- --check
+        working-directory: frontend/rust-lib/
+
+      - name: clippy rust-lib
+        run: cargo clippy --workspace --exclude event-integration-test --all-targets --no-default-features --features dart -- -D warnings
+        working-directory: frontend/rust-lib
+
+      - name: Start the source-built Cloud test stack
+        if: inputs.cloud_integration == true
+        env:
+          NGINX_PORT: 80
+          APPFLOWY_BASE_URL: http://localhost
+          GOTRUE_ADMIN_EMAIL: admin@example.com
+          GOTRUE_ADMIN_PASSWORD: password
+        run: |
+          docker compose --env-file .env.example -f docker-compose.local.yml up --build -d --wait nginx appflowy_worker
+          curl --retry 15 --retry-connrefused --max-time 5 --fail --silent --show-error http://localhost/gotrue/health
+          curl --retry 15 --retry-connrefused --max-time 5 --fail --silent --show-error http://localhost/health
+
+      - name: Run Cloud event integration tests
+        if: inputs.cloud_integration == true
+        working-directory: frontend/rust-lib
+        env:
+          RUST_LOG: info
+          RUST_BACKTRACE: 1
+          DISABLE_CI_TEST_LOG: "true"
+          af_cloud_test_base_url: http://localhost
+          af_cloud_test_ws_url: ws://localhost/ws/v1
+          af_cloud_test_gotrue_url: http://localhost/gotrue
+        run: cargo test -p event-integration-test -p dart-ffi --no-default-features --features dart -- --skip local_ollama_test
+
+      - name: Show Cloud logs after failure
+        if: failure() && inputs.cloud_integration == true
+        run: docker compose --env-file .env.example -f docker-compose.local.yml logs
+
+      - name: Stop the Cloud test stack
+        if: always() && inputs.cloud_integration == true
+        run: docker compose --env-file .env.example -f docker-compose.local.yml down --volumes

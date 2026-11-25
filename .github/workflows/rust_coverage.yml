@@ -1,0 +1,70 @@
+name: Rust code coverage
+
+on:
+  push:
+    branches:
+      - "main"
+      - "release/*"
+    paths:
+      - "frontend/rust-lib/**"
+      - ".github/workflows/rust_coverage.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: 2
+  CARGO_PROFILE_TEST_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+  RUST_TOOLCHAIN: "1.85.1"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        id: rust_toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: llvm-tools-preview
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: grcov@0.8.24
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: coverage-${{ runner.os }}
+          workspaces: frontend/rust-lib
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-dev libssl-dev libsqlite3-dev pkg-config
+
+      - name: Run tests with coverage
+        working-directory: frontend/rust-lib
+        env:
+          RUSTFLAGS: -C instrument-coverage
+          LLVM_PROFILE_FILE: prof-%p-%m.profraw
+          DISABLE_CI_TEST_LOG: "true"
+        run: cargo test --workspace --exclude event-integration-test --no-default-features --features dart -- --skip local_ollama_test
+
+      - name: Generate LCOV report
+        working-directory: frontend/rust-lib
+        run: |
+          grcov . --binary-path target/debug/deps --source-dir . --output-type lcov \
+            --branch --ignore-not-existing --log-level WARN --output-path target/coverage.lcov
+
+      - name: Upload LCOV report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-coverage
+          path: frontend/rust-lib/target/coverage.lcov

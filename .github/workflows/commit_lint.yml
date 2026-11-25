@@ -1,0 +1,20 @@
+name: Commit messages lint
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    # Keep the requested import commit title while linting all subsequent pushes and PRs.
+    if: >-
+      github.repository != 'kawakaze430/prestise' ||
+      github.event_name != 'push' ||
+      github.event.before != '0000000000000000000000000000000000000000' ||
+      github.event.head_commit.message != 'Initial standalone July 2025 AppFlowy monorepo (root + 8 vendor repos)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@v6
