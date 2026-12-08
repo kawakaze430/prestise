@@ -1,7 +1,7 @@
 name: flowy_infra_ui_platform_interface
 description: A new Flutter package project.
 version: 0.0.1
-homepage: https://github.com/appflowy-io/appflowy
+homepage: https://github.com/kawakaze430/prestise
 
 environment:
   sdk: ">=2.12.0 <3.0.0"

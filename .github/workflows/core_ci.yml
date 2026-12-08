@@ -1,0 +1,109 @@
+name: Core CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust dependencies (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - name: Desktop
+            directory: frontend/rust-lib
+            toolchain: "1.85.1"
+          - name: Cloud
+            directory: vendor/AppFlowy-Cloud
+            toolchain: "1.86.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - name: Resolve the locked Cargo graph
+        working-directory: ${{ matrix.directory }}
+        shell: bash
+        run: |
+          cargo metadata --locked --filter-platform x86_64-unknown-linux-gnu --format-version 1 |
+            jq -e 'all(.packages[]; (.source // "" | startswith("git+")) | not)'
+
+  flutter:
+    name: Flutter dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.32.4"
+      - name: Resolve the locked Flutter dependencies
+        working-directory: frontend/appflowy_flutter
+        run: flutter pub get --enforce-lockfile
+
+  web:
+    name: Web builds and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.12.0"
+      - name: Install, build and test the Editor
+        working-directory: vendor/AppFlowy-Web-Editor
+        run: |
+          npx --yes pnpm@10.9.0 install --frozen-lockfile
+          npx --yes pnpm@10.9.0 run build
+          npx --yes pnpm@10.9.0 test --runInBand
+      - name: Install and build Chat
+        working-directory: vendor/AppFlowy-Chat
+        run: |
+          npx --yes pnpm@8.5.0 install --frozen-lockfile
+          npx --yes pnpm@8.5.0 run build
+      - name: Install, check, test and build Web
+        working-directory: vendor/AppFlowy-Web
+        run: |
+          npx --yes pnpm@10.9.0 install --frozen-lockfile
+          npx --yes pnpm@10.9.0 run type-check
+          npx --yes pnpm@10.9.0 run test:unit --runInBand
+          npx --yes pnpm@10.9.0 run build
+
+  compose:
+    name: Compose and vendored sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate the local Compose configuration
+        run: docker compose --env-file .env.example -f docker-compose.local.yml config --quiet
+      - name: Verify flattened RocksDB and Snappy sources
+        run: |
+          test -z "$(find vendor/rust-rocksdb -name .gitmodules -print -quit)"
+          test -f vendor/rust-rocksdb/librocksdb-sys/rocksdb/db/db_impl/db_impl.cc
+          test -f vendor/rust-rocksdb/librocksdb-sys/snappy/snappy.cc
+          ! git ls-files --stage vendor | grep '^160000 '

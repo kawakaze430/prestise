@@ -7,7 +7,8 @@ ENV SQLX_OFFLINE=true \
     CARGO_BUILD_JOBS=2 \
     CARGO_NET_GIT_FETCH_WITH_CLI=true
 WORKDIR /app
-COPY . .
+COPY AppFlowy-Cloud/ .
+COPY AppFlowy-Collab-cloud/ /AppFlowy-Collab-cloud/
 
 FROM builder AS cloud-build
 RUN --mount=type=cache,target=/usr/local/cargo/registry \

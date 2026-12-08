@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   build-app:
-    if: github.event.pull_request.draft != true
+    if: >-
+      github.event.pull_request.draft != true &&
+      (github.repository == 'AppFlowy-IO/AppFlowy' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

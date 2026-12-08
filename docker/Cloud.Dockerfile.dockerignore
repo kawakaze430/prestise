@@ -1,0 +1,13 @@
+*
+!AppFlowy-Cloud/
+!AppFlowy-Cloud/**
+!AppFlowy-Collab-cloud/
+!AppFlowy-Collab-cloud/**
+AppFlowy-Cloud/deploy/
+AppFlowy-Cloud/tests/
+AppFlowy-Cloud/docker/Dockerfile
+AppFlowy-Cloud/scripts/
+AppFlowy-Cloud/spec.yaml
+**/.env
+**/.git
+**/target/

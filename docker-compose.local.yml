@@ -17,8 +17,8 @@ x-local-http: &local-http
   NO_PROXY: "${NO_PROXY:-${no_proxy:-localhost}},127.0.0.1,localhost,gotrue,minio,appflowy_cloud"
   no_proxy: "${no_proxy:-${NO_PROXY:-localhost}},127.0.0.1,localhost,gotrue,minio,appflowy_cloud"
 x-cloud-build: &cloud-build
-  context: ./vendor/AppFlowy-Cloud
-  dockerfile: ../../docker/Cloud.Dockerfile
+  context: ./vendor
+  dockerfile: ../docker/Cloud.Dockerfile
 
 services:
   nginx:

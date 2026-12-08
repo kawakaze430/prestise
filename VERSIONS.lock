@@ -90,6 +90,176 @@
       "commit_date": "2025-03-28",
       "subject": "chore: log and set is blocking",
       "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Collab-desktop",
+      "path": "vendor/AppFlowy-Collab-desktop",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Collab.git",
+      "pin": "rev:4dfccef",
+      "commit": "4dfccefb9e4fd35240107b93fb4b5966295b452e",
+      "commit_date": "2025-05-21",
+      "subject": "fix: row observe not working for clear cell (#386)",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Collab-cloud",
+      "path": "vendor/AppFlowy-Collab-cloud",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Collab.git",
+      "pin": "rev:e59260e524f33104b0ddcd6bb8f6218cad0f7e18",
+      "commit": "e59260e524f33104b0ddcd6bb8f6218cad0f7e18",
+      "commit_date": "2025-06-27",
+      "subject": "chore: add set fav",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-Cloud-desktop-client",
+      "path": "vendor/AppFlowy-Cloud-desktop-client",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-Cloud.git",
+      "pin": "rev:592f644",
+      "commit": "592f644a24beb159d45f25a4cabc34621ef7382c",
+      "commit_date": "2025-05-23",
+      "subject": "Merge pull request #1401 from AppFlowy-IO/free-and-paid-plan-error-code",
+      "license": "AGPL-3.0 (LICENSE)"
+    },
+    {
+      "name": "langchain-rust",
+      "path": "vendor/langchain-rust",
+      "upstream": "https://github.com/appflowy/langchain-rust.git",
+      "pin": "branch:af",
+      "commit": "9a319193352331fa4e5ff1dd4de43a0fbc5d0cbd",
+      "commit_date": "2025-05-07",
+      "subject": "Merge branch 'async_memory' into af",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "rust-rocksdb",
+      "path": "vendor/rust-rocksdb",
+      "upstream": "https://github.com/rust-rocksdb/rust-rocksdb.git",
+      "pin": "rev:1710120e4549e04ba3baa6a1ee5a5a801fa45a72",
+      "commit": "1710120e4549e04ba3baa6a1ee5a5a801fa45a72",
+      "commit_date": "2024-07-26",
+      "subject": "Improvements to user defined timestamp (#905)",
+      "license": "Apache-2.0 (LICENSE)"
+    },
+    {
+      "name": "AppFlowy-plugins",
+      "path": "vendor/flutter/AppFlowy-plugins",
+      "upstream": "https://github.com/AppFlowy-IO/AppFlowy-plugins.git",
+      "pin": "ref:4efcff7",
+      "commit": "4efcff720ed01dd4d0f5f88a9f1ff6f79f423caa",
+      "commit_date": "2025-03-25",
+      "subject": "Merge pull request #27 from richardshiue/fix/code-block-exception",
+      "license": "AGPL-3.0 or MPL-2.0 (LICENSE)"
+    },
+    {
+      "name": "flutter_calendar_view",
+      "path": "vendor/flutter/flutter_calendar_view",
+      "upstream": "https://github.com/Xazin/flutter_calendar_view.git",
+      "pin": "ref:6fe0c98",
+      "commit": "6fe0c989289b077569858d5472f3f7ec05b7746f",
+      "commit_date": "2023-11-17",
+      "subject": "chore: update version 1.0.5",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "emoji_mart",
+      "path": "vendor/flutter/emoji_mart",
+      "upstream": "https://github.com/LucasXu0/emoji_mart.git",
+      "pin": "ref:355aa56",
+      "commit": "355aa56e9c74a91e00370a882739e0bb98c30bd8",
+      "commit_date": "2024-12-30",
+      "subject": "Merge pull request #2 from asjqkkkk/main",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "flutter_url_protocol",
+      "path": "vendor/flutter/flutter_url_protocol",
+      "upstream": "https://github.com/LucasXu0/flutter_url_protocol.git",
+      "pin": "lockfile:77a84201ed8ca50082f4248f3a373d053b1c0462",
+      "commit": "77a84201ed8ca50082f4248f3a373d053b1c0462",
+      "commit_date": "2023-07-17",
+      "subject": "chore: upgrade the pub to major-versions",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "flutter_cache_manager",
+      "path": "vendor/flutter/flutter_cache_manager",
+      "upstream": "https://github.com/LucasXu0/flutter_cache_manager.git",
+      "pin": "rev:fbab857b1b1d209240a146d32f496379b9f62276",
+      "commit": "fbab857b1b1d209240a146d32f496379b9f62276",
+      "commit_date": "2024-03-25",
+      "subject": "chore: expose filesytem api",
+      "license": "MIT (LICENSE.md)"
+    },
+    {
+      "name": "reorderable_tabbar",
+      "path": "vendor/flutter/reorderable_tabbar",
+      "upstream": "https://github.com/LucasXu0/reorderable_tabbar.git",
+      "pin": "ref:93c4977",
+      "commit": "93c4977ffab68906694cdeaea262be6045543c94",
+      "commit_date": "2025-01-17",
+      "subject": "chore: upgrade to Flutter 3.27",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "auto_updater",
+      "path": "vendor/flutter/auto_updater",
+      "upstream": "https://github.com/LucasXu0/auto_updater.git",
+      "pin": "ref:1d81a824f3633f1d0200ba51b78fe0f9ce429458",
+      "commit": "1d81a824f3633f1d0200ba51b78fe0f9ce429458",
+      "commit_date": "2025-02-06",
+      "subject": "feat: add user event callback on Windows",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "unsplash_client",
+      "path": "vendor/flutter/unsplash_client",
+      "upstream": "https://github.com/LucasXu0/unsplash_client.git",
+      "pin": "ref:a8411fc",
+      "commit": "a8411fcead178834d1f4572f64dc78b059ffa221",
+      "commit_date": "2025-03-14",
+      "subject": "fix: user parser issue",
+      "license": "BSD-3-Clause (LICENSE)"
+    },
+    {
+      "name": "modal_bottom_sheet",
+      "path": "vendor/flutter/modal_bottom_sheet",
+      "upstream": "https://github.com/jamesblasco/modal_bottom_sheet.git",
+      "pin": "ref:e44458d",
+      "commit": "e44458d2359565324e117bb3d41da04f5e60362e",
+      "commit_date": "2024-03-12",
+      "subject": "feat: prepare 3.0 release (#392)",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "window_manager",
+      "path": "vendor/flutter/window_manager",
+      "upstream": "https://github.com/leanflutter/window_manager.git",
+      "pin": "ref:5a43aed",
+      "commit": "5a43aed33ffd9f86e1bac2fc9f4931383cc2ee2b",
+      "commit_date": "2025-03-29",
+      "subject": "Add badges to documentation for GitHub stars, Pub likes, and contributors",
+      "license": "MIT (LICENSE)"
+    },
+    {
+      "name": "facebook/rocksdb",
+      "path": "vendor/rust-rocksdb/librocksdb-sys/rocksdb",
+      "upstream": "https://github.com/facebook/rocksdb.git",
+      "pin": "gitlink:f4441966592636253fd5ab0bb9ed44fc2697fc53",
+      "commit": "f4441966592636253fd5ab0bb9ed44fc2697fc53",
+      "commit_date": "2024-03-18",
+      "subject": "Add a FS flag to detect and correct corruption (#12408)",
+      "license": "Apache-2.0 or GPL-2.0 (LICENSE.Apache and COPYING), with BSD-3-Clause LevelDB code (LICENSE.leveldb)"
+    },
+    {
+      "name": "google/snappy",
+      "path": "vendor/rust-rocksdb/librocksdb-sys/snappy",
+      "upstream": "https://github.com/google/snappy.git",
+      "pin": "gitlink:23b3286820105438c5dbb9bc22f1bb85c5812c8a",
+      "commit": "23b3286820105438c5dbb9bc22f1bb85c5812c8a",
+      "commit_date": "2024-04-04",
+      "subject": "Merge pull request #175 from Quuxplusone/suggest-override",
+      "license": "BSD-3-Clause (COPYING)"
     }
   ]
 }
