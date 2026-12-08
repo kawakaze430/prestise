@@ -1,5 +1,4 @@
-// module.exports = {extends: ['@commitlint/config-conventional']}
-module.exports = {
+export default {
     rules: {
         'header-max-length': [2, 'always', 100],
 

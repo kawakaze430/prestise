@@ -14,7 +14,7 @@ jobs:
       github.event.head_commit.message != 'Initial standalone July 2025 AppFlowy monorepo (root + 8 vendor repos)'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - uses: wagoid/commitlint-github-action@v6
